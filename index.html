@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Круг Иттена — методы цветовых сочетаний</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --ink: #1a1a2e;
+      --muted: #6c757d;
+      --accent: #e94560;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      padding: 2rem 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 { font-weight: 700; font-size: 1.8rem; }
+    .hero p { color: #aab; margin-bottom: 0; }
+
+    .card-soft {
+      background: #fff;
+      border: 1px solid #e9ecef;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+
+    /* Круг Иттена SVG */
+    .itin-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .itin-wrap svg { width: 100%; height: auto; display: block; }
+
+    .sector {
+      cursor: pointer;
+      transition: opacity .15s, transform .15s;
+      transform-origin: center;
+    }
+    .sector:hover { opacity: 0.85; }
+    .sector.active { stroke: #1a1a2e; stroke-width: 4; }
+
+    /* Свотчи результата */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .swatch-card {
+      flex: 1 1 120px;
+      min-width: 110px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+      background: #fff;
+      transition: transform .2s;
+    }
+    .swatch-card:hover { transform: translateY(-3px); }
+    .swatch-color { height: 70px; width: 100%; }
+    .swatch-meta { padding: .6rem .8rem; }
+    .swatch-meta .role {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .swatch-meta .hex {
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      color: var(--ink);
+    }
+    .swatch-meta .name { font-size: .8rem; color: var(--muted); }
+
+    /* Рецепт */
+    .recipe-box {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.2rem;
+      font-size: .9rem;
+    }
+    .recipe-box code {
+      background: rgba(255,255,255,0.1);
+      color: #ffd700;
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      font-size: .85rem;
+    }
+
+    .method-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: .35rem .9rem;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    /* Стили визиток */
+    .style-card {
+      cursor: pointer;
+      border: 2px solid #e9ecef;
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+      transition: all .2s;
+      background: #fff;
+      height: 100%;
+    }
+    .style-card:hover { border-color: #c6c6d6; transform: translateY(-2px); }
+    .style-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,69,96,0.15); }
+    .style-card .style-preview {
+      height: 70px;
+      border-radius: 8px;
+      margin-bottom: .6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .8rem;
+    }
+    .style-card .style-name { font-weight: 600; font-size: .9rem; }
+    .style-card .style-desc { font-size: .75rem; color: var(--muted); }
+
+    /* Легенда */
+    .legend-dot {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid #ccc;
+    }
+
+    /* Табы методов */
+    .method-tabs .nav-link {
+      color: var(--ink);
+      font-weight: 600;
+      font-size: .85rem;
+      border-radius: 999px;
+      padding: .4rem .9rem;
+    }
+    .method-tabs .nav-link.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-generate {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: .7rem 1.5rem;
+      width: 100%;
+    }
+    .btn-generate:hover { background: #c62a40; color: #fff; }
+
+    @media (max-width: 767px) {
+      .itin-wrap { max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="container">
+      <h1>🎨 Тренажёр: Круг Иттена</h1>
+      <p>Подбор цветовых сочетаний для визитки · 12-частный круг · Методы гармонии</p>
+    </div>
+  </div>
+
+  <div class="container pb-5">
+    <div class="row g-4">
+
+      <!-- ЛЕВАЯ КОЛОНКА: КРУГ -->
+      <div class="col-lg-5">
+        <div class="card-soft p-3 p-md-4 h-100">
+          <h5 class="fw-bold mb-3">Круг Иттена</h5>
+          <div class="itin-wrap">
+            <!-- SVG КРУГ -->
+            <svg viewBox="-300 -300 600 600" id="itinSvg">
+              <!-- Внешнее кольцо: 12 секторов -->
+              <g id="outerRing"></g>
+              <!-- Внутренний треугольник первичных -->
+              <g id="innerTriangle"></g>
+              <!-- Центр -->
+              <circle cx="0" cy="0" r="40" fill="#fff" stroke="#e0e0e0" stroke-width="1.5"/>
+              <text x="0" y="-6" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a2e">КРУГ</text>
+              <text x="0" y="8" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a2e">ИТТЕНА</text>
+              <text x="0" y="22" text-anchor="middle" font-size="8" fill="#888">12 частей</text>
+            </svg>
+          </div>
+
+          <!-- Легенда -->
+          <div class="mt-3 small text-muted">
+            <span class="legend-dot" style="background:#FFD700"></span> Жёлтый ·
+            <span class="legend-dot" style="background:#1E5AA8"></span> Синий ·
+            <span class="legend-dot" style="background:#D42B2B"></span> Красный
+            <br>
+            <span class="text-secondary">Первичные</span> →
+            <span class="legend-dot" style="background:#F28C28"></span> Оранжевый ·
+            <span class="legend-dot" style="background:#2E8B57"></span> Зелёный ·
+            <span class="legend-dot" style="background:#7B2D8E"></span> Фиолетовый
+            <br>
+            <span class="text-secondary">Вторичные</span> →
+            <span class="legend-dot" style="background:#FFB347"></span> и 6 третичных
+          </div>
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: УПРАВЛЕНИЕ -->
+      <div class="col-lg-7">
+        <div class="card-soft p-3 p-md-4 h-100">
+
+          <!-- ТАБЫ РЕЖИМОВ -->
+          <ul class="nav nav-pills method-tabs mb-4" id="modeTabs">
+            <li class="nav-item">
+              <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#modeStyle" type="button">
+                🎯 По стилю визитки
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="pill" data-bs-target="#modeManual" type="button">
+                🛠️ Ручной режим
+              </button>
+            </li>
+          </ul>
+
+          <!-- ================= РЕЖИМ 1: ПО СТИЛЮ ================= -->
+          <div class="tab-content">
+
+            <div class="tab-pane fade show active" id="modeStyle">
+              <label class="form-label fw-semibold mb-2">Выберите стиль визитки:</label>
+              <div class="row g-2 mb-4" id="styleGrid">
+                <!-- Стили вставляются JS -->
+              </div>
+
+              <div id="styleResult" class="d-none">
+                <hr>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="method-badge" id="styleMethodBadge">Метод</span>
+                  <span class="text-muted small" id="styleMethodDesc"></span>
+                </div>
+
+                <h6 class="fw-bold mb-2">Рекомендуемая палитра:</h6>
+                <div class="swatch-row" id="styleSwatches"></div>
+
+                <div class="recipe-box mt-3" id="styleRecipe"></div>
+              </div>
+            </div>
+
+            <!-- ================= РЕЖИМ 2: РУЧНОЙ ================= -->
+            <div class="tab-pane fade" id="modeManual">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">1. Выберите основной цвет (кликните по кругу или кнопке):</label>
+                <div class="d-flex flex-wrap gap-2" id="baseColorBtns"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">2. Выберите метод сочетания:</label>
+                <div class="d-flex flex-wrap gap-2" id="methodBtns">
+                  <button class="btn btn-outline-dark btn-sm method-btn" data-method="complementary">Комплементарное</button>
+                  <button class="btn btn-outline-dark btn-sm method-btn" data-method="analogous">Аналоговое</button>
+                  <button class="btn btn-outline-dark btn-sm method-btn" data-method="triad">Триада</button>
+                  <button class="btn btn-outline-dark btn-sm method-btn" data-method="split">Раздельно-комплементарное</button>
+                  <button class="btn btn-outline-dark btn-sm method-btn" data-method="tetrad">Тетрада</button>
+                </div>
+              </div>
+
+              <button class="btn-generate" id="btnGenerate">Получить рецепт</button>
+
+              <div id="manualResult" class="d-none mt-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="method-badge" id="manualMethodBadge">Метод</span>
+                  <span class="text-muted small" id="manualMethodDesc"></span>
+                </div>
+                <div class="swatch-row" id="manualSwatches"></div>
+                <div class="recipe-box mt-3" id="manualRecipe"></div>
+              </div>
+            </div>
+
+          </div><!-- /tab-content -->
+
+        </div>
+      </div>
+
+    </div><!-- /row -->
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ============================================================
+       1. ДАННЫЕ КРУГА ИТТЕНА
+       12 цветов, углы: 12 часов = -90°, далее +30°
+       ============================================================ */
+    const ITTEN_COLORS = [
+      { name: 'Жёлтый',            hex: '#FFD700', angle: -90,  type: 'primary' },
+      { name: 'Жёлто-оранжевый',   hex: '#FFB347', angle: -60,  type: 'tertiary' },
+      { name: 'Оранжевый',         hex: '#F28C28', angle: -30,  type: 'secondary' },
+      { name: 'Красно-оранжевый',  hex: '#E05A2B', angle: 0,    type: 'tertiary' },
+      { name: 'Красный',           hex: '#D42B2B', angle: 30,   type: 'primary' },
+      { name: 'Красно-фиолетовый', hex: '#B02B5E', angle: 60,   type: 'tertiary' },
+      { name: 'Фиолетовый',        hex: '#7B2D8E', angle: 90,   type: 'secondary' },
+      { name: 'Сине-фиолетовый',   hex: '#4A2B8E', angle: 120,  type: 'tertiary' },
+      { name: 'Синий',             hex: '#1E5AA8', angle: 150,  type: 'primary' },
+      { name: 'Сине-зелёный',      hex: '#1E7A5A', angle: 180,  type: 'tertiary' },
+      { name: 'Зелёный',           hex: '#2E8B57', angle: 210,  type: 'secondary' },
+      { name: 'Жёлто-зелёный',     hex: '#8DBF2E', angle: 240,  type: 'tertiary' }
+    ];
+
+    /* ============================================================
+       2. ОТРИСОВКА КРУГА (SVG)
+       ============================================================ */
+    const outerR = 240;   // внешний радиус
+    const innerR = 145;   // внутренний радиус кольца
+    const centerX = 0, centerY = 0;
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, startAngle);
+      const end = polarToCartesian(cx, cy, r, endAngle);
+      const largeArc = endAngle - startAngle <= 180 ? '0' : '1';
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+    }
+
+    function createSectorPath(cx, cy, rInner, rOuter, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, rInner, startAngle);
+      const p2 = polarToCartesian(cx, cy, rOuter, startAngle);
+      const p3 = polarToCartesian(cx, cy, rOuter, endAngle);
+      const p4 = polarToCartesian(cx, cy, rInner, endAngle);
+      const largeArc = (endAngle - startAngle) <= 180 ? '0' : '1';
+      return `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p3.x} ${p3.y} L ${p4.x} ${p4.y} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p1.x} ${p1.y} Z`;
+    }
+
+    function renderOuterRing() {
+      const g = document.getElementById('outerRing');
+      g.innerHTML = '';
+      ITTEN_COLORS.forEach((c, i) => {
+        const startAngle = c.angle - 15;
+        const endAngle = c.angle + 15;
+        const d = createSectorPath(centerX, centerY, innerR, outerR, startAngle, endAngle);
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', c.hex);
+        path.setAttribute('stroke', '#fff');
+        path.setAttribute('stroke-width', '2');
+        path.classList.add('sector');
+        path.dataset.index = i;
+        path.addEventListener('click', () => onSectorClick(i));
+        g.appendChild(path);
+
+        // Подпись цвета (снаружи)
+        const labelAngle = c.angle;
+        const labelPos = polarToCartesian(centerX, centerY, outerR + 38, labelAngle);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', labelPos.x);
+        text.setAttribute('y', labelPos.y);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'middle');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', '700');
+        text.setAttribute('fill', '#1a1a2e');
+        text.textContent = c.name;
+        g.appendChild(text);
+      });
+    }
+
+    function renderInnerTriangle() {
+      const g = document.getElementById('innerTriangle');
+      g.innerHTML = '';
+      // Первичные: жёлтый (верх), синий (левый низ), красный (правый низ)
+      const pYellow = polarToCartesian(centerX, centerY, 145, -90); // верх
+      const pBlue   = polarToCartesian(centerX, centerY, 145, 150); // левый низ
+      const pRed    = polarToCartesian(centerX, centerY, 145, 30);  // правый низ
+
+      // Треугольники между центром и вершинами
+      const polys = [
+        { color: '#FFD700', pts: [pYellow, pBlue] },
+        { color: '#1E5AA8', pts: [pBlue, pRed] },
+        { color: '#D42B2B', pts: [pRed, pYellow] }
+      ];
+      polys.forEach(poly => {
+        const polyEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        const pts = poly.pts.map(p => `${p.x},${p.y}`).join(' ');
+        polyEl.setAttribute('points', pts);
+        polyEl.setAttribute('fill', poly.color);
+        polyEl.setAttribute('stroke', '#fff');
+        polyEl.setAttribute('stroke-width', '2.5');
+        polyEl.setAttribute('opacity', '0.95');
+        g.appendChild(polyEl);
+      });
+
+      // Подписи первичных
+      const labels = [
+        { text: 'ЖЁЛТЫЙ', pos: polarToCartesian(centerX, centerY, 110, -90), color: '#1a1a2e' },
+        { text: 'СИНИЙ',  pos: polarToCartesian(centerX, centerY, 110, 150), color: '#fff' },
+        { text: 'КРАСНЫЙ',pos: polarToCartesian(centerX, centerY, 110, 30),  color: '#fff' }
+      ];
+      labels.forEach(l => {
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', l.pos.x);
+        t.setAttribute('y', l.pos.y);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'middle');
+        t.setAttribute('font-size', '11');
+        t.setAttribute('font-weight', '700');
+        t.setAttribute('fill', l.color);
+        t.textContent = l.text;
+        g.appendChild(t);
+      });
+    }
+
+    /* ============================================================
+       3. ЛОГИКА МЕТОДОВ СОЧЕТАНИЙ
+       ============================================================ */
+    const METHODS = {
+      complementary: {
+        name: 'Комплементарное',
+        desc: 'Два противоположных цвета (180°). Максимальный контраст.',
+        offsets: [0, 180]
+      },
+      analogous: {
+        name: 'Аналоговое',
+        desc: 'Цвета рядом по кругу (±30°). Мягкая, естественная гармония.',
+        offsets: [0, 30, -30]
+      },
+      triad: {
+        name: 'Триада',
+        desc: 'Три равноудалённых цвета (120°). Ярко и сбалансированно.',
+        offsets: [0, 120, 240]
+      },
+      split: {
+        name: 'Раздельно-комплементарное',
+        desc: 'Основной + два соседних с комплементарным. Мягче, чем комплемент.',
+        offsets: [0, 150, 210]
+      },
+      tetrad: {
+        name: 'Тетрада',
+        desc: 'Четыре цвета: две пары комплементарных. Богатая палитра.',
+        offsets: [0, 90, 180, 270]
+      }
+    };
+
+    function findColorByAngle(angle) {
+      // Нормализуем угол в диапазон [-90, 240) с шагом 30
+      let a = ((angle % 360) + 360) % 360; // 0..360
+      // Наши углы: -90, -60, ..., 240. Переведём в 270, 300, ..., 240
+      // Т.е. 12 часов = 270° в стандартной полярной системе (0° = 3 часа)
+      // Проще: найдём ближайший
+      let best = null, bestDiff = 999;
+      ITTEN_COLORS.forEach(c => {
+        let ca = ((c.angle % 360) + 360) % 360;
+        let diff = Math.abs(a - ca);
+        if (diff > 180) diff = 360 - diff;
+        if (diff < bestDiff) { bestDiff = diff; best = c; }
+      });
+      return best;
+    }
+
+    function getColorByIndex(idx) {
+      return ITTEN_COLORS[((idx % 12) + 12) % 12];
+    }
+
+    function getMethodColors(baseIndex, methodKey) {
+      const method = METHODS[methodKey];
+      return method.offsets.map(offset => {
+        const steps = Math.round(offset / 30);
+        return getColorByIndex(baseIndex + steps);
+      });
+    }
+
+    /* ============================================================
+       4. СТИЛИ ВИЗИТОК
+       ============================================================ */
+    const CARD_STYLES = [
+      {
+        id: 'classic',
+        name: 'Классический',
+        desc: 'Строгий, деловой',
+        preview: '#1a1a2e',
+        previewText: 'CLASSIC',
+        baseColorIndex: 8, // Синий
+        method: 'complementary',
+        recommend: 'Синий + оранжевый — деловой контраст'
+      },
+      {
+        id: 'modern',
+        name: 'Современный',
+        desc: 'Яркий, динамичный',
+        preview: '#E94560',
+        previewText: 'MODERN',
+        baseColorIndex: 4, // Красный
+        method: 'triad',
+        recommend: 'Триада от красного — ярко и сбалансированно'
+      },
+      {
+        id: 'minimal',
+        name: 'Минимализм',
+        desc: 'Спокойный, чистый',
+        preview: '#8DBF2E',
+        previewText: 'MINIMAL',
+        baseColorIndex: 11, // Жёлто-зелёный
+        method: 'analogous',
+        recommend: 'Аналоговая гамма — мягко и естественно'
+      },
+      {
+        id: 'creative',
+        name: 'Креативный',
+        desc: 'Необычный, смелый',
+        preview: '#7B2D8E',
+        previewText: 'CREATIVE',
+        baseColorIndex: 6, // Фиолетовый
+        method: 'split',
+        recommend: 'Раздельно-комплементарное — смело, но гармонично'
+      },
+      {
+        id: 'eco',
+        name: 'Эко / Природа',
+        desc: 'Натуральный, тёплый',
+        preview: '#2E8B57',
+        previewText: 'ECO',
+        baseColorIndex: 10, // Зелёный
+        method: 'analogous',
+        recommend: 'Аналоговая гамма от зелёного — природная гармония'
+      },
+      {
+        id: 'luxury',
+        name: 'Люкс',
+        desc: 'Дорогой, элегантный',
+        preview: '#1a1a2e',
+        previewText: 'LUXURY',
+        baseColorIndex: 8, // Синий
+        method: 'tetrad',
+        recommend: 'Тетрада — богатая палитра с золотым акцентом'
+      }
+    ];
+
+    /* ============================================================
+       5. РЕНДЕР СТИЛЕЙ
+       ============================================================ */
+    let selectedStyleId = null;
+
+    function renderStyles() {
+      const grid = document.getElementById('styleGrid');
+      grid.innerHTML = '';
+      CARD_STYLES.forEach(s => {
+        const col = document.createElement('div');
+        col.className = 'col-6 col-md-4';
+        col.innerHTML = `
+          <div class="style-card" data-id="${s.id}">
+            <div class="style-preview" style="background:${s.preview}; color:#fff;">${s.previewText}</div>
+            <div class="style-name">${s.name}</div>
+            <div class="style-desc">${s.desc}</div>
+          </div>
+        `;
+        col.querySelector('.style-card').addEventListener('click', () => selectStyle(s.id));
+        grid.appendChild(col);
+      });
+    }
+
+    function selectStyle(id) {
+      selectedStyleId = id;
+      document.querySelectorAll('.style-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === id);
+      });
+      const style = CARD_STYLES.find(s => s.id === id);
+      const baseColor = ITTEN_COLORS[style.baseColorIndex];
+      const colors = getMethodColors(style.baseColorIndex, style.method);
+      const method = METHODS[style.method];
+
+      // Показываем результат
+      const result = document.getElementById('styleResult');
+      result.classList.remove('d-none');
+
+      document.getElementById('styleMethodBadge').textContent = method.name;
+      document.getElementById('styleMethodDesc').textContent = method.desc;
+
+      renderSwatches('styleSwatches', colors, style.method, baseColor);
+      renderRecipe('styleRecipe', baseColor, style.method, colors, style.recommend);
+
+      // Подсветка сектора на круге
+      highlightSector(style.baseColorIndex);
+    }
+
+    /* ============================================================
+       6. РУЧНОЙ РЕЖИМ
+       ============================================================ */
+    let manualBaseIndex = null;
+    let manualMethod = null;
+
+    function renderBaseColorButtons() {
+      const wrap = document.getElementById('baseColorBtns');
+      wrap.innerHTML = '';
+      ITTEN_COLORS.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm';
+        btn.style.background = c.hex;
+        btn.style.color = (c.name === 'Жёлтый' || c.name === 'Жёлто-оранжевый' || c.name === 'Жёлто-зелёный') ? '#1a1a2e' : '#fff';
+        btn.style.border = '2px solid transparent';
+        btn.style.fontWeight = '600';
+        btn.textContent = c.name;
+        btn.dataset.index = i;
+        btn.addEventListener('click', () => {
+          manualBaseIndex = i;
+          document.querySelectorAll('#baseColorBtns .btn').forEach(b => {
+            b.style.borderColor = 'transparent';
+          });
+          btn.style.borderColor = '#1a1a2e';
+          highlightSector(i);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderMethodButtons() {
+      document.querySelectorAll('.method-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          manualMethod = btn.dataset.method;
+          document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    }
+
+    function onSectorClick(index) {
+      // Клик по кругу — выбираем основной цвет в ручном режиме
+      manualBaseIndex = index;
+      document.querySelectorAll('#baseColorBtns .btn').forEach(b => {
+        b.style.borderColor = 'transparent';
+        if (parseInt(b.dataset.index) === index) b.style.borderColor = '#1a1a2e';
+      });
+      highlightSector(index);
+    }
+
+    function highlightSector(index) {
+      document.querySelectorAll('.sector').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.index) === index);
+      });
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      if (manualBaseIndex === null) {
+        alert('Выберите основной цвет (кликните по кругу или кнопке).');
+        return;
+      }
+      if (!manualMethod) {
+        alert('Выберите метод сочетания.');
+        return;
+      }
+      const baseColor = ITTEN_COLORS[manualBaseIndex];
+      const colors = getMethodColors(manualBaseIndex, manualMethod);
+      const method = METHODS[manualMethod];
+
+      const result = document.getElementById('manualResult');
+      result.classList.remove('d-none');
+
+      document.getElementById('manualMethodBadge').textContent = method.name;
+      document.getElementById('manualMethodDesc').textContent = method.desc;
+
+      renderSwatches('manualSwatches', colors, manualMethod, baseColor);
+      renderRecipe('manualRecipe', baseColor, manualMethod, colors);
+    });
+
+    /* ============================================================
+       7. ОТРИСОВКА СВОТЧЕЙ И РЕЦЕПТА
+       ============================================================ */
+    function renderSwatches(containerId, colors, methodKey, baseColor) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      const roles = ['Основной', 'Акцент', 'Поддержка', 'Деталь'];
+      colors.forEach((c, i) => {
+        const card = document.createElement('div');
+        card.className = 'swatch-card';
+        const isLight = ['Жёлтый', 'Жёлто-оранжевый', 'Жёлто-зелёный'].includes(c.name);
+        card.innerHTML = `
+          <div class="swatch-color" style="background:${c.hex};"></div>
+          <div class="swatch-meta">
+            <div class="role">${roles[i] || 'Доп.'}</div>
+            <div class="hex">${c.hex}</div>
+            <div class="name">${c.name}</div>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderRecipe(containerId, baseColor, methodKey, colors, extraNote) {
+      const box = document.getElementById(containerId);
+      const method = METHODS[methodKey];
+      const list = colors.map((c, i) => {
+        const roles = ['Основной (60%)', 'Акцент (30%)', 'Поддержка (10%)', 'Деталь'];
+        return `<li><code>${c.hex}</code> — ${c.name} <span class="text-white-50">(${roles[i] || 'доп.'})</span></li>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="fw-bold mb-2">📋 Рецепт палитры</div>
+        <div class="mb-2">Метод: <strong>${method.name}</strong></div>
+        <div class="mb-2">Основной цвет: <code>${baseColor.hex}</code> (${baseColor.name})</div>
+        <ul class="mb-2 ps-3">${list}</ul>
+        <div class="text-white-50 small">${extraNote || method.desc}</div>
+      `;
+    }
+
+    /* ============================================================
+       8. ИНИЦИАЛИЗАЦИЯ
+       ============================================================ */
+    renderOuterRing();
+    renderInnerTriangle();
+    renderStyles();
+    renderBaseColorButtons();
+    renderMethodButtons();
+
+  </script>
+</body>
+</html>
